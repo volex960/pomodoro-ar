@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مؤقت بومودورو</title>
+<style>
+:root{--c:#e5533d;--bg:#fff6f3}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:#2b1a16;display:flex;flex-direction:column;align-items:center;padding:20px 14px;transition:background .4s}
+body.brk{--c:#1e9e6a;--bg:#eefaf4}
+h1{margin:6px 0 14px;font-size:1.4rem}
+.tabs{display:flex;gap:6px;background:#0001;padding:4px;border-radius:12px;width:100%;max-width:420px}
+.tabs button{flex:1;padding:10px 4px;border:0;border-radius:9px;background:none;font-size:.95rem;cursor:pointer;color:inherit}
+.tabs button.on{background:#fff;font-weight:700;color:var(--c);box-shadow:0 1px 4px #0002}
+.ring{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:26px 0}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .bg{stroke:#0001}.ring .fg{stroke:var(--c);stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+#time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3.4rem;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr}
+.ctl{display:flex;gap:10px;width:100%;max-width:420px}
+.ctl button{flex:1;padding:15px;border:0;border-radius:14px;font-size:1.1rem;font-weight:700;cursor:pointer}
+#st{background:var(--c);color:#fff}#rs{background:#fff;color:#444;box-shadow:0 1px 4px #0002}
+.info{margin-top:22px;text-align:center;font-size:.95rem}
+.set{margin-top:18px;background:#fff;border-radius:14px;padding:14px;width:100%;max-width:420px;box-shadow:0 1px 4px #0002}
+.set label{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:.95rem}
+.set input{width:70px;padding:8px;border:1.5px solid #ddd;border-radius:8px;font-size:1rem;text-align:center}
+</style></head><body>
+<h1>مؤقت بومودورو</h1>
+<div class="tabs" id="tabs"><button data-m="focus" class="on">تركيز</button><button data-m="short">استراحة قصيرة</button><button data-m="long">استراحة طويلة</button></div>
+<div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="fg" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg><div id="time">25:00</div></div>
+<div class="ctl"><button id="st">ابدأ</button><button id="rs">إعادة</button></div>
+<div class="info">جلسات التركيز المكتملة اليوم: <b id="cnt">0</b></div>
+<div class="set"><label>مدة التركيز (دقيقة)<input id="s_focus" type="number" min="1" max="120" value="25"></label>
+<label>الاستراحة القصيرة<input id="s_short" type="number" min="1" max="60" value="5"></label>
+<label>الاستراحة الطويلة<input id="s_long" type="number" min="1" max="60" value="15"></label></div>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date().toDateString();
+let st=JSON.parse(localStorage.getItem("pomo")||"{}");
+if(st.d!==today)st={d:today,c:0,focus:25,short:5,long:15};
+["focus","short","long"].forEach(k=>{st[k]=st[k]||{focus:25,short:5,long:15}[k];$("s_"+k).value=st[k]});
+const save=()=>localStorage.setItem("pomo",JSON.stringify(st));
+let mode="focus",total=st.focus*60,left=total,timer=null,endAt=0;
+const C=2*Math.PI*54;
+function draw(){const m=String(Math.floor(left/60)).padStart(2,"0"),s=String(left%60).padStart(2,"0");
+ $("time").textContent=m+":"+s;$("fg").style.strokeDashoffset=C*(1-left/total);document.title=m+":"+s+" - بومودورو";$("cnt").textContent=st.c}
+function setMode(m){stop();mode=m;total=left=st[m]*60;document.body.classList.toggle("brk",m!=="focus");
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));draw()}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.3,.6].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.25);o.start(a.currentTime+t);o.stop(a.currentTime+t+.26)})}catch(e){}
+ if(navigator.vibrate)navigator.vibrate([200,100,200])}
+function stop(){clearInterval(timer);timer=null;$("st").textContent="ابدأ"}
+function tick(){left=Math.max(0,Math.round((endAt-Date.now())/1000));draw();
+ if(left<=0){stop();beep();if(mode==="focus"){st.c++;save();setMode(st.c%4===0?"long":"short")}else setMode("focus")}}
+$("st").onclick=()=>{if(timer){left=Math.round((endAt-Date.now())/1000);stop();return}
+ endAt=Date.now()+left*1000;timer=setInterval(tick,250);$("st").textContent="إيقاف مؤقت";
+ if(window.Notification&&Notification.permission==="default")Notification.requestPermission()};
+$("rs").onclick=()=>setMode(mode);
+$("tabs").onclick=e=>{if(e.target.dataset.m)setMode(e.target.dataset.m)};
+["focus","short","long"].forEach(k=>$("s_"+k).onchange=e=>{let v=Math.min(120,Math.max(1,parseInt(e.target.value)||st[k]));e.target.value=v;st[k]=v;save();if(k===mode)setMode(mode)});
+setMode("focus");
+</script></body></html>
