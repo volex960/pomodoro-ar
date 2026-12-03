@@ -22,15 +22,20 @@ h1{margin:6px 0 14px;font-size:1.4rem}
 .set{margin-top:18px;background:#fff;border-radius:14px;padding:14px;width:100%;max-width:420px;box-shadow:0 1px 4px #0002}
 .set label{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:.95rem}
 .set input{width:70px;padding:8px;border:1.5px solid #ddd;border-radius:8px;font-size:1rem;text-align:center}
+.ad-slot{display:none}.ad-slot.on{display:block;width:100%;max-width:420px;overflow:hidden;margin:14px auto;min-height:60px;text-align:center}
 </style></head><body>
 <h1>مؤقت بومودورو</h1>
 <div class="tabs" id="tabs"><button data-m="focus" class="on">تركيز</button><button data-m="short">استراحة قصيرة</button><button data-m="long">استراحة طويلة</button></div>
+<div class="ad-slot" data-slot="top"></div>
 <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="fg" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg><div id="time">25:00</div></div>
 <div class="ctl"><button id="st">ابدأ</button><button id="rs">إعادة</button></div>
 <div class="info">جلسات التركيز المكتملة اليوم: <b id="cnt">0</b></div>
+<div class="ad-slot" data-slot="mid"></div>
 <div class="set"><label>مدة التركيز (دقيقة)<input id="s_focus" type="number" min="1" max="120" value="25"></label>
 <label>الاستراحة القصيرة<input id="s_short" type="number" min="1" max="60" value="5"></label>
 <label>الاستراحة الطويلة<input id="s_long" type="number" min="1" max="60" value="15"></label></div>
+<div class="ad-slot" data-slot="bottom"></div>
+<script src="ads.config.js"></script><script src="ads.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const today=new Date().toDateString();
