@@ -23,8 +23,8 @@ h1{margin:6px 0 14px;font-size:1.4rem}
 .set label{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:.95rem}
 .set input{width:70px;padding:8px;border:1.5px solid #ddd;border-radius:8px;font-size:1rem;text-align:center}
 .ad-slot{display:none}.ad-slot.on{display:block;width:100%;max-width:420px;overflow:hidden;margin:14px auto;min-height:60px;text-align:center}
-</style></head><body>
-<h1>مؤقت بومودورو</h1>
+footer{text-align:center;padding:16px 0 28px}footer a{color:#8892a8;font-size:.85rem;text-decoration:none}</style></head><body>
+<h1 data-cms="title">مؤقت بومودورو</h1>
 <div class="tabs" id="tabs"><button data-m="focus" class="on">تركيز</button><button data-m="short">استراحة قصيرة</button><button data-m="long">استراحة طويلة</button></div>
 <div class="ad-slot" data-slot="top"></div>
 <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="fg" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg><div id="time">25:00</div></div>
@@ -35,7 +35,7 @@ h1{margin:6px 0 14px;font-size:1.4rem}
 <label>الاستراحة القصيرة<input id="s_short" type="number" min="1" max="60" value="5"></label>
 <label>الاستراحة الطويلة<input id="s_long" type="number" min="1" max="60" value="15"></label></div>
 <div class="ad-slot" data-slot="bottom"></div>
-<script src="ads.config.js"></script><script src="ads.js"></script>
+<script src="ads.config.js"></script><script src="ads.js"></script><script src="cms.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const today=new Date().toDateString();
@@ -61,4 +61,6 @@ $("rs").onclick=()=>setMode(mode);
 $("tabs").onclick=e=>{if(e.target.dataset.m)setMode(e.target.dataset.m)};
 ["focus","short","long"].forEach(k=>$("s_"+k).onchange=e=>{let v=Math.min(120,Math.max(1,parseInt(e.target.value)||st[k]));e.target.value=v;st[k]=v;save();if(k===mode)setMode(mode)});
 setMode("focus");
-</script></body></html>
+</script>
+<footer><a href="admin.html">لوحة تحكم الموقع</a></footer>
+</body></html>
